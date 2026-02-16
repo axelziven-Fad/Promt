@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI DIRECTOR - MOTION CLONE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #020204;
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --neon-blue: #0066ff;
+            --neon-green: #00ff41;
+            --neon-red: #ff003c;
+            --neon-gold: #ffd700;
+            --neon-orange: #ff9900;
+            --neon-pink: #ff0099;
+            --glass-panel: rgba(10, 15, 30, 0.95);
+            --border-tech: rgba(0, 243, 255, 0.4);
+            --text-main: #e0e6ed;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s; scrollbar-width: thin; scrollbar-color: var(--neon-cyan) var(--bg-deep); }
+        body { background-color: var(--bg-deep); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; background-image: linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px); background-size: 40px 40px; animation: bgScroll 20s linear infinite; }
+        @keyframes bgScroll { from { background-position: 0 0; } to { background-position: 40px 40px; } }
+
+        .dashboard { width: 100%; max-width: 850px; background: var(--glass-panel); backdrop-filter: blur(20px); border: 1px solid var(--border-tech); border-radius: 12px; padding: 30px; position: relative; box-shadow: 0 0 60px rgba(0, 243, 255, 0.08); margin: 20px 0; }
+        .hud-corner { position: absolute; width: 20px; height: 20px; border: 2px solid var(--neon-cyan); pointer-events: none; }
+        .tl { top: 0; left: 0; border-right: none; border-bottom: none; } .tr { top: 0; right: 0; border-left: none; border-bottom: none; }
+        .bl { bottom: 0; left: 0; border-right: none; border-top: none; } .br { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 1px solid var(--border-tech); padding-bottom: 15px; }
+        .brand { font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 26px; letter-spacing: 2px; color: #fff; position: relative; text-shadow: 0 0 5px var(--neon-cyan); display: inline-block; }
+        .brand::before, .brand::after { content: 'VIDEOGEN.AI'; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--glass-panel); opacity: 0.8; }
+        .brand::before { color: #ff00c1; z-index: -1; animation: glitch-anim 3s infinite linear alternate-reverse; }
+        .brand::after { color: #00fff9; z-index: -2; animation: glitch-anim2 3s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 0); } 100% { clip-path: inset(70% 0 10% 0); transform: translate(1px, 0); } }
+        @keyframes glitch-anim2 { 0% { clip-path: inset(70% 0 10% 0); transform: translate(2px, 0); } 100% { clip-path: inset(10% 0 80% 0); transform: translate(-2px, 0); } }
+
+        .status-badge { font-family: 'Orbitron', sans-serif; font-size: 10px; background: rgba(255, 0, 60, 0.1); color: var(--neon-red); padding: 4px 10px; border: 1px solid var(--neon-red); display: flex; align-items: center; gap: 8px; text-transform: uppercase; }
+        .status-badge.online { background: rgba(0, 243, 255, 0.1); color: var(--neon-cyan); border-color: var(--neon-cyan); }
+        .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: pulse 1s infinite alternate; }
+
+        .api-section { display: flex; gap: 10px; margin-bottom: 25px; background: rgba(0,0,0,0.3); padding: 10px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; }
+        .api-input { flex: 1; background: transparent; border: none; color: var(--neon-cyan); font-family: 'Courier New', monospace; font-size: 12px; outline: none; }
+        .btn-connect { background: rgba(255,255,255,0.05); border: 1px solid var(--text-muted); color: var(--text-muted); font-family: 'Orbitron', sans-serif; font-size: 10px; padding: 8px 15px; cursor: pointer; border-radius: 4px; }
+        .btn-connect:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+
+        .mode-container { display: flex; background: rgba(0,0,0,0.4); padding: 4px; border-radius: 8px; margin-bottom: 25px; border: 1px solid rgba(255,255,255,0.05); }
+        .mode-btn { flex: 1; text-align: center; padding: 12px; font-family: 'Orbitron', sans-serif; font-size: 11px; cursor: pointer; color: var(--text-muted); transition: 0.3s; }
+        .mode-btn.active-solo { color: #fff; background: linear-gradient(90deg, rgba(0, 243, 255, 0.1), rgba(0, 100, 255, 0.1)); border-bottom: 2px solid var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan); }
+        .mode-btn.active-dual { color: #fff; background: linear-gradient(90deg, rgba(188, 19, 254, 0.1), rgba(100, 0, 255, 0.1)); border-bottom: 2px solid var(--neon-purple); text-shadow: 0 0 5px var(--neon-purple); }
+        .mode-btn.active-mimic { color: #fff; background: linear-gradient(90deg, rgba(255, 153, 0, 0.1), rgba(255, 50, 0, 0.1)); border-bottom: 2px solid var(--neon-orange); text-shadow: 0 0 5px var(--neon-orange); }
+
+        .upload-zone { display: flex; gap: 10px; margin-bottom: 25px; height: 160px; }
+        .drop-box { flex: 1; background: rgba(0, 0, 0, 0.4); border: 1px dashed var(--text-muted); display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; position: relative; overflow: hidden; transition: all 0.3s; background-size: cover; background-position: center; }
+        .drop-box:hover { border-color: var(--neon-cyan); background-color: rgba(0, 243, 255, 0.05); }
+        .drop-box.loaded { border-color: var(--neon-green); border-style: solid; }
+        .drop-box.loaded::before { content: ''; position: absolute; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); z-index: 0; }
+        .drop-box.loaded .box-content { z-index: 1; text-shadow: 0 2px 4px #000; }
+        .scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); opacity: 0; z-index: 2; }
+        .drop-box:hover .scan-line { opacity: 1; animation: scan 1.2s linear infinite; }
+        .connector-icon { display: flex; align-items: center; justify-content: center; font-size: 24px; color: var(--neon-purple); animation: rotateTech 4s linear infinite; }
+
+        .tech-dropdown { width: 100%; background: rgba(0, 0, 0, 0.6); color: var(--neon-cyan); border: 1px solid var(--border-tech); padding: 15px; font-family: 'Orbitron', sans-serif; font-size: 12px; outline: none; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%2300f3ff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E"); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto; margin-bottom: 10px; }
+        .tech-dropdown option { background: #000; color: #fff; padding: 10px; }
+
+        .section-title { font-family: 'Orbitron', sans-serif; font-size: 11px; color: var(--neon-cyan); margin-bottom: 12px; letter-spacing: 1px; border-left: 3px solid var(--neon-cyan); padding-left: 10px; margin-top: 20px; transition: 0.3s; }
+        .chips-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; transition: 0.3s; }
+        .chips-grid.disabled { opacity: 0.3; pointer-events: none; filter: grayscale(100%); }
+        .chip { font-size: 11px; padding: 8px 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--text-muted); cursor: pointer; }
+        .chip:hover { background: rgba(0, 243, 255, 0.05); color: #fff; border-color: var(--neon-cyan); }
+        .chip.selected { background: rgba(0, 243, 255, 0.15); border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 10px rgba(0, 243, 255, 0.15); }
+        
+        .chip.tech.selected { border-color: var(--neon-purple); color: var(--neon-purple); background: rgba(188, 19, 254, 0.15); }
+        .chip.text.selected { border-color: var(--neon-green); color: var(--neon-green); background: rgba(0, 255, 65, 0.15); }
+        .chip.genesis.selected { border-color: var(--neon-gold); color: var(--neon-gold); background: rgba(255, 215, 0, 0.15); box-shadow: 0 0 10px rgba(255, 215, 0, 0.2); }
+        .chip.cine.selected { border-color: var(--neon-blue); color: var(--neon-blue); background: rgba(0, 102, 255, 0.15); box-shadow: 0 0 10px rgba(0, 102, 255, 0.2); }
+        .chip.density:hover { border-color: var(--neon-pink); }
+        .chip.density.selected { border-color: var(--neon-pink); color: var(--neon-pink); background: rgba(255, 0, 153, 0.15); box-shadow: 0 0 10px rgba(255, 0, 153, 0.2); }
+
+        .input-box { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid var(--border-tech); padding: 15px; color: #fff; font-family: 'Inter', monospace; font-size: 13px; outline: none; margin-top: 20px; margin-bottom: 20px; }
+        .input-box:focus { border-color: var(--neon-cyan); }
+        .btn-gen { width: 100%; padding: 18px; background: transparent; border: 1px solid var(--neon-cyan); color: var(--neon-cyan); font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 2px; cursor: pointer; text-transform: uppercase; }
+        .btn-gen:hover { background: rgba(0, 243, 255, 0.1); box-shadow: 0 0 20px rgba(0, 243, 255, 0.2); }
+        .btn-gen:disabled { border-color: var(--text-muted); color: var(--text-muted); cursor: not-allowed; }
+
+        .terminal-container { position: relative; margin-top: 25px; }
+        .terminal { background: #050505; border: 1px solid #333; padding: 15px; padding-top: 40px; font-family: 'Courier New', monospace; font-size: 11px; color: var(--neon-cyan); min-height: 100px; white-space: pre-wrap; border-radius: 8px; }
+        .copy-btn { position: absolute; top: 10px; right: 10px; background: rgba(0, 255, 65, 0.1); border: 1px solid var(--neon-green); color: var(--neon-green); font-family: 'Orbitron', sans-serif; font-size: 10px; padding: 5px 10px; cursor: pointer; letter-spacing: 1px; transition: 0.2s; opacity: 0.7; }
+        .copy-btn:hover { opacity: 1; box-shadow: 0 0 10px rgba(0, 255, 65, 0.3); background: rgba(0, 255, 65, 0.2); }
+
+        .tech-notification { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: rgba(0, 20, 0, 0.95); border: 1px solid var(--neon-green); padding: 20px 40px; text-align: center; z-index: 9999; opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 0 30px rgba(0, 255, 65, 0.2); backdrop-filter: blur(10px); }
+        .tech-notification.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .notif-title { color: var(--neon-green); font-family: 'Orbitron', sans-serif; font-size: 14px; margin-bottom: 5px; }
+        .notif-scan { width: 100%; height: 2px; background: var(--neon-green); margin-top: 10px; animation: scanWidth 0.5s ease-out forwards; }
+        @keyframes scanWidth { from { width: 0; } to { width: 100%; } }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="tech-notification" id="copyPopup">
+        <div class="notif-title">>> DATA_PACKET_SECURED</div>
+        <div style="font-family:'Courier New'; font-size:10px; color:#fff;">SYSTEM_CLIPBOARD: SYNCHRONIZED</div>
+        <div class="notif-scan"></div>
+    </div>
+
+    <div class="dashboard">
+        <div class="hud-corner tl"></div> <div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div> <div class="hud-corner br"></div>
+
+        <div class="header">
+            <div class="brand">VIDEOGEN.AI</div>
+            <div class="status-badge" id="sysStatus"><div class="status-dot"></div>SYSTEM OFFLINE</div>
+        </div>
+
+        <div class="api-section">
+            <input type="password" class="api-input" id="apiKey" placeholder="> ENTER GEMINI API KEY...">
+            <button class="btn-connect" onclick="checkConnection()">ESTABLISH LINK</button>
+        </div>
+
+        <div class="mode-container">
+            <div class="mode-btn active-solo" id="btnSolo" onclick="setMode('solo')">SOLO SEQUENCE</div>
+            <div class="mode-btn" id="btnDual" onclick="setMode('dual')">DUAL BRIDGE VFX</div>
+            <div class="mode-btn" id="btnMimic" onclick="setMode('mimic')">MIMIC MOTION (COPY STYLE)</div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+            <div class="drop-box" id="box1" onclick="triggerUpload('file1')">
+                <div class="scan-line"></div>
+                <div class="box-content">
+                    <div class="box-icon" style="font-size:20px; color:var(--text-muted); margin-bottom:5px; text-align:center;">[ + ]</div>
+                    <div class="box-label" id="label1" style="font-size:10px; color:var(--text-muted); text-align:center;">UPLOAD SOURCE</div>
+                </div>
+                <input type="file" id="file1" hidden onchange="handleFileSelect('box1', this)">
+            </div>
+            <div class="connector-icon hidden" id="connector">❖</div>
+            <div class="drop-box hidden" id="box2" onclick="triggerUpload('file2')">
+                <div class="scan-line"></div>
+                <div class="box-content">
+                    <div class="box-icon" style="font-size:20px; color:var(--text-muted); margin-bottom:5px; text-align:center;">[ + ]</div>
+                    <div class="box-label" id="label2" style="font-size:10px; color:var(--text-muted); text-align:center;">TARGET FRAME</div>
+                </div>
+                <input type="file" id="file2" hidden onchange="handleFileSelect('box2', this)">
+            </div>
+        </div>
+
+        <div class="section-title" style="color: #fff; border-color: #fff;">NEURAL ENGINE (SELECT MODEL)</div>
+        <select class="tech-dropdown" id="modelSelect">
+            <option value="" disabled selected>> WAITING FOR API CONNECTION...</option>
+        </select>
+
+        <div class="section-title" style="color:var(--neon-pink); border-color:var(--neon-pink);">PROMPT DENSITY PROTOCOL</div>
+        <div class="chips-grid" id="densityGrid">
+            <div class="chip density selected" onclick="selectSingle(this)">STANDARD (121 WORDS)</div>
+            <div class="chip density" onclick="selectSingle(this)">ULTRA-DETAIL (NO LIMIT)</div>
+        </div>
+
+        <div class="section-title">TEMPORAL LOGIC</div>
+        <div class="chips-grid" id="durationGrid">
+            <div class="chip selected" onclick="selectSingle(this)">5s [3-STEPS]</div>
+            <div class="chip" onclick="selectSingle(this)">8s [4-STEPS]</div>
+            <div class="chip" onclick="selectSingle(this)">10s [5-STEPS]</div>
+        </div>
+
+        <div id="motionPanel">
+            <div class="section-title" id="motionTitle">ADVANCED CAMERA MOTION</div>
+            <div class="chips-grid" id="motionGrid">
+                <div class="chip selected" onclick="selectSingle(this)">None</div>
+                <div class="chip" onclick="selectSingle(this)">Dynamic Orbit</div>
+                <div class="chip" onclick="selectSingle(this)">FPV Drone Dive</div>
+                <div class="chip" onclick="selectSingle(this)">God's Eye (Top Down)</div>
+                <div class="chip" onclick="selectSingle(this)">Matrix Spin (360)</div>
+                <div class="chip" onclick="selectSingle(this)">Handheld Chaos</div>
+                <div class="chip" onclick="selectSingle(this)">Dolly Zoom (Vertigo)</div>
+                <div class="chip" onclick="selectSingle(this)">Crane Up High</div>
+                <div class="chip" onclick="selectSingle(this)">Slow Push-In</div>
+                <div class="chip" onclick="selectSingle(this)">Whip Pan Right</div>
+                <div class="chip" onclick="selectSingle(this)">360 Degree Pan</div>
+                <div class="chip" onclick="selectSingle(this)">Hyper-Lapse Tracking</div>
+                <div class="chip" onclick="selectSingle(this)">Crash Zoom In</div>
+            </div>
+        </div>
+
+        <div class="section-title" style="color:var(--neon-blue); border-color:var(--neon-blue);">CINEMATIC ENHANCEMENTS</div>
+        <div class="chips-grid" id="cineGrid">
+            <div class="chip cine selected" onclick="selectSingle(this)">None</div>
+            <div class="chip cine" onclick="selectSingle(this)">Anamorphic Flare</div>
+            <div class="chip cine" onclick="selectSingle(this)">Deep Film Grain</div>
+            <div class="chip cine" onclick="selectSingle(this)">Chromatic Aberration</div>
+            <div class="chip cine" onclick="selectSingle(this)">Dynamic Motion Blur</div>
+            <div class="chip cine" onclick="selectSingle(this)">Soft Bloom / Glow</div>
+            <div class="chip cine" onclick="selectSingle(this)">Parallax Depth</div>
+            <div class="chip cine" onclick="selectSingle(this)">Cinematic Letterbox</div>
+            <div class="chip cine" onclick="selectSingle(this)">Handheld Shake</div>
+            <div class="chip cine" onclick="selectSingle(this)">LUT Color Grading</div>
+            <div class="chip cine" onclick="selectSingle(this)">GI Refraction</div>
+        </div>
+
+        <div id="soloGenesisPanel">
+            <div class="section-title" style="color:var(--neon-gold); border-color:var(--neon-gold);">GENESIS PROTOCOL (APPEARANCE)</div>
+            <div class="chips-grid" id="genesisGrid">
+                <div class="chip genesis selected" onclick="selectSingle(this)">None</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Instant Cut In</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Wireframe Construct</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Pixel Materialization</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Holographic Projection</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Liquid Metal Form</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Nanobot Swarm Assembly</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Voxel Block Stack</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Data Stream Condense</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Cyber-Weave Knit</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Polygonal Unfolding</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Laser Sintering</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Glitch Reconstruction</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Thermal Cooldown</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Portal Rift Breach</div>
+                <div class="chip genesis" onclick="selectSingle(this)">Sonar Echo Reveal</div>
+            </div>
+        </div>
+
+        <div class="section-title" style="color:var(--neon-green); border-color:var(--neon-green);">TYPOGRAPHY / TEXT REVEAL</div>
+        <div class="chips-grid" id="textGrid">
+            <div class="chip text selected" onclick="selectSingle(this)">None</div>
+            <div class="chip text" onclick="selectSingle(this)">Matrix Decoding</div>
+            <div class="chip text" onclick="selectSingle(this)">OCR Scan Line</div>
+            <div class="chip text" onclick="selectSingle(this)">Glitch Typer</div>
+            <div class="chip text" onclick="selectSingle(this)">Hologram Text</div>
+            <div class="chip text" onclick="selectSingle(this)">Terminal Cursor</div>
+            <div class="chip text" onclick="selectSingle(this)">Neon Flicker On</div>
+        </div>
+
+        <div class="hidden" id="dualTechPanel">
+            <div class="section-title" style="color:var(--neon-purple); border-color:var(--neon-purple);">FUTURE TECH TRANSPORT</div>
+            <div class="chips-grid" id="dualTechGrid">
+                <div class="chip tech selected" onclick="selectSingle(this)">None</div>
+                <div class="chip tech" onclick="selectSingle(this)">Quantum Teleport</div>
+                <div class="chip tech" onclick="selectSingle(this)">Wormhole Portal</div>
+                <div class="chip tech" onclick="selectSingle(this)">Circuit Flow</div>
+                <div class="chip tech" onclick="selectSingle(this)">Hyperloop Slide</div>
+                <div class="chip tech" onclick="selectSingle(this)">Data Stream Dissolve</div>
+            </div>
+        </div>
+
+        <input type="text" class="input-box" placeholder="> INPUT VISUAL DIRECTIVE..." id="userIntent">
+        <button class="btn-gen" onclick="executeGen()" id="genBtn" disabled>INITIALIZE GENERATION (CONNECT API FIRST)</button>
+
+        <div class="terminal-container hidden" id="terminalContainer">
+            <button class="copy-btn" onclick="copyToClipboard()">[ COPY_SEQUENCE ]</button>
+            <div class="terminal" id="logOutput">> SYSTEM READY...</div>
+        </div>
+    </div>
+
+    <script>
+        document.onkeydown = function(e) { if(e.keyCode == 123) return false; if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false; if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false; if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false; }
+
+        let currentMode = 'solo'; let file1Obj = null; let file2Obj = null;
+
+        function triggerUpload(inputId) { document.getElementById(inputId).click(); }
+
+        function handleFileSelect(boxId, input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if(boxId === 'box1') file1Obj = file;
+                if(boxId === 'box2') file2Obj = file;
+                
+                const box = document.getElementById(boxId); const label = box.querySelector('.box-label'); const icon = box.querySelector('.box-icon');
+                
+                if (file.type.startsWith('video/')) {
+                    const video = document.createElement('video');
+                    video.src = URL.createObjectURL(file); video.muted = true; video.loop = true; video.play();
+                    video.style.width = '100%'; video.style.height = '100%'; video.style.objectFit = 'cover'; video.style.position = 'absolute';
+                    box.style.backgroundImage = 'none';
+                    const oldVid = box.querySelector('video'); if(oldVid) oldVid.remove();
+                    box.insertBefore(video, box.firstChild); box.classList.add('loaded');
+                    if(icon) icon.style.display = 'none';
+                    label.innerText = file.name.substring(0, 10) + "... [VIDEO LINKED]"; label.style.color = 'var(--neon-orange)';
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function(e) { 
+                        box.style.backgroundImage = `url(${e.target.result})`; box.classList.add('loaded'); 
+                        if(icon) { icon.innerHTML = '✔'; icon.style.display = 'block'; icon.style.color = 'var(--neon-green)'; }
+                        label.innerText = file.name.substring(0, 10) + "... [IMG LINKED]"; label.style.color = 'var(--neon-green)'; 
+                        const oldVid = box.querySelector('video'); if(oldVid) oldVid.remove();
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        async function checkConnection() {
+            const apiKey = document.getElementById('apiKey').value; const dropdown = document.getElementById('modelSelect'); const statusBadge = document.getElementById('sysStatus'); const genBtn = document.getElementById('genBtn');
+            if (!apiKey) { alert("ERROR: API KEY REQUIRED"); return; }
+            dropdown.innerHTML = `<option>> PINGING SERVER...</option>`;
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`); const data = await response.json(); if (data.error) throw new Error(data.error.message);
+                const models = data.models.filter(m => m.name.includes('gemini') && m.supportedGenerationMethods.includes('generateContent')); dropdown.innerHTML = "";
+                if (models.length === 0) dropdown.innerHTML = `<option disabled>> NO MODELS FOUND</option>`;
+                else models.forEach(model => { const option = document.createElement('option'); option.value = model.name; option.text = model.displayName || model.name.split('/').pop(); dropdown.appendChild(option); });
+                statusBadge.innerHTML = `<div class="status-dot"></div>SYSTEM ONLINE`; statusBadge.classList.add('online'); genBtn.disabled = false; genBtn.innerText = "INITIALIZE GENERATION"; genBtn.style.borderColor = "var(--neon-cyan)"; genBtn.style.color = "var(--neon-cyan)";
+            } catch (error) { dropdown.innerHTML = `<option disabled>> CONNECTION FAILED</option>`; statusBadge.innerHTML = `<div class="status-dot"></div>ERROR`; statusBadge.classList.remove('online'); alert("Connection Failed: " + error.message); }
+        }
+
+        function selectSingle(element) { 
+            if(element.parentElement.classList.contains('disabled')) return;
+            const siblings = element.parentElement.children; for (let i = 0; i < siblings.length; i++) siblings[i].classList.remove('selected'); element.classList.add('selected'); 
+        }
+
+        function setMode(mode) {
+            currentMode = mode; 
+            const btns = document.querySelectorAll('.mode-btn'); btns.forEach(b => b.className = 'mode-btn');
+            const box2 = document.getElementById('box2'); const conn = document.getElementById('connector'); 
+            const soloPanel = document.getElementById('soloGenesisPanel'); 
+            const dualPanel = document.getElementById('dualTechPanel'); 
+            const motionPanel = document.getElementById('motionGrid');
+            const motionTitle = document.getElementById('motionTitle');
+            const label1 = document.getElementById('label1'); const label2 = document.getElementById('label2');
+            const file2Input = document.getElementById('file2');
+
+            if (mode === 'solo') { 
+                document.getElementById('btnSolo').classList.add('active-solo');
+                box2.classList.add('hidden'); conn.classList.add('hidden'); 
+                soloPanel.classList.remove('hidden'); dualPanel.classList.add('hidden'); 
+                motionPanel.classList.remove('disabled'); motionTitle.style.opacity = "1"; motionTitle.innerText = "ADVANCED CAMERA MOTION";
+                label1.innerText = "UPLOAD SOURCE";
+            } 
+            else if (mode === 'dual') { 
+                document.getElementById('btnDual').classList.add('active-dual');
+                box2.classList.remove('hidden'); conn.classList.remove('hidden'); 
+                soloPanel.classList.add('hidden'); dualPanel.classList.remove('hidden'); 
+                motionPanel.classList.remove('disabled'); motionTitle.style.opacity = "1"; motionTitle.innerText = "ADVANCED CAMERA MOTION";
+                label1.innerText = "START FRAME"; label2.innerText = "TARGET FRAME";
+                conn.innerHTML = "❖"; conn.style.color = "var(--neon-purple)";
+                file2Input.setAttribute('accept', 'image/*');
+            }
+            else if (mode === 'mimic') {
+                document.getElementById('btnMimic').classList.add('active-mimic');
+                box2.classList.remove('hidden'); conn.classList.remove('hidden');
+                soloPanel.classList.remove('hidden'); 
+                dualPanel.classList.add('hidden');
+                motionPanel.classList.add('disabled'); motionTitle.style.opacity = "0.5"; motionTitle.innerText = "CAMERA MOTION (LOCKED TO VIDEO REF)";
+                label1.innerText = "SOURCE IMAGE"; label2.innerText = "REFERENCE VIDEO";
+                conn.innerHTML = "⟷"; conn.style.color = "var(--neon-orange)";
+                file2Input.setAttribute('accept', 'video/*');
+            }
+        }
+
+        function copyToClipboard() { const text = document.getElementById('logOutput').innerText; navigator.clipboard.writeText(text).then(() => { const popup = document.getElementById('copyPopup'); popup.classList.add('show'); setTimeout(() => { popup.classList.remove('show'); }, 2500); }); }
+
+        function fileToGenerativePart(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve({ inlineData: { data: reader.result.split(',')[1], mimeType: file.type } });
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function executeGen() {
+            const apiKey = document.getElementById('apiKey').value; const model = document.getElementById('modelSelect').value;
+            const container = document.getElementById('terminalContainer'); const log = document.getElementById('logOutput');
+            const intent = document.getElementById('userIntent').value;
+            
+            const getSel = (id) => { const el = document.querySelector(`#${id} .selected`); return el ? el.innerText : "None"; };
+            const duration = getSel('durationGrid'); const textEffect = getSel('textGrid'); const cineEffect = getSel('cineGrid');
+            const density = getSel('densityGrid'); 
+
+            let motion = getSel('motionGrid');
+            let genesisEffect = "None"; let transportEffect = "None";
+
+            if (currentMode === 'solo' || currentMode === 'mimic') genesisEffect = getSel('genesisGrid');
+            if (currentMode === 'dual') transportEffect = getSel('dualTechGrid');
+            if (currentMode === 'mimic') motion = "MIMIC_VIDEO_STYLE_LOCKED";
+
+            if(!file1Obj) { alert("ERROR: SOURCE IMAGE REQUIRED"); return; }
+            if((currentMode === 'dual' || currentMode === 'mimic') && !file2Obj) { alert("ERROR: SECOND FILE REQUIRED"); return; }
+
+            container.classList.remove('hidden');
+            log.innerHTML = `> COMPILING DATA PACKETS...<br>> MODE: ${currentMode.toUpperCase()}<br>> DENSITY: ${density}<br>> ANALYZING VECTORS...<br>> PLEASE WAIT...`;
+
+            try {
+                const parts = [];
+                let promptText = "";
+
+                if (density.includes("ULTRA-DETAIL")) {
+                    // ULTRA-DETAIL PROMPT (LONG)
+                    promptText = `
+                    ROLE: Expert AI Video Director (High-Fidelity Mode).
+                    TASK: Generate a highly detailed frame-by-frame prompt based on the inputs.
+                    
+                    INPUT SETTINGS:
+                    - Mode: ${currentMode}
+                    - Duration: ${duration}
+                    - Genesis: ${genesisEffect}
+                    - Motion: ${motion}
+                    - Cinematic: ${cineEffect}
+                    - Intent: "${intent}"
+                    
+                    CRITICAL INSTRUCTION FOR MIMIC MODE (Video Ref):
+                    - IGNORE static background details of the Image.
+                    - FOCUS 90% on CLONING the movement, facial expressions, and camera work from the Video (File 2) and applying it to the Subject (File 1).
+                    - Describe muscle movements, blink rates, and energy.
+                    
+                    OUTPUT FORMAT: STRICT JSON (Copy this structure exactly):
+                    {
+                      "mode": "${currentMode}",
+                      "duration": "${duration}",
+                      "frames": [
+                        {
+                          "step": 0,
+                          "prompt": "Extremely detailed visual description... (No word limit, describe everything visible)",
+                          "Time": "0-X",
+                          "dialogue": ""
+                        }
+                        // Continue for all steps based on duration
+                      ]
+                    }
+                    `;
+                } else {
+                    // STANDARD PROMPT (SHORT - 121 WORDS MAX)
+                    const constraint = "CRITICAL: The TOTAL combined word count for all descriptions in the array MUST NOT exceed 121 words.";
+                    
+                    promptText = `
+                    ROLE: Expert AI Video Director (Efficiency Mode).
+                    TASK: Generate a concise JSON prompt.
+                    
+                    SETTINGS:
+                    - Mode: ${currentMode}
+                    - Duration: ${duration}
+                    - Genesis: ${genesisEffect}
+                    - Motion: ${motion}
+                    - Cinematic: ${cineEffect}
+                    - Intent: "${intent}"
+                    
+                    CRITICAL INSTRUCTION FOR MIMIC MODE:
+                    - Do NOT describe the clothes/background in detail.
+                    - FOCUS ONLY on the ACTION and CAMERA MOVEMENT from the Video applied to the Subject.
+                    
+                    RULES:
+                    - STRICT JSON format.
+                    - ${constraint}
+                    
+                    OUTPUT FORMAT:
+                    {
+                      "actions": [
+                        { "step": 1, "description": "...", "timing": "seconds X-Y", "dialogue": "..." }
+                      ]
+                    }
+                    `;
+                }
+
+                parts.push({ text: promptText });
+                parts.push(await fileToGenerativePart(file1Obj)); // Image 1
+
+                if(currentMode === 'dual' || currentMode === 'mimic') {
+                    parts.push({ text: currentMode === 'mimic' ? "REFERENCE VIDEO (ANALYZE DEEP MOTION):" : "TARGET FRAME:" });
+                    parts.push(await fileToGenerativePart(file2Obj));
+                }
+
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/${model}:generateContent?key=${apiKey}`, {
+                    method: "POST", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: parts }] })
+                });
+
+                const data = await response.json();
+                if(data.error) throw new Error(data.error.message);
+                
+                let rawText = data.candidates[0].content.parts[0].text;
+                rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+                
+                log.innerHTML = rawText;
+
+            } catch (error) { log.innerHTML = `> FATAL ERROR: ${error.message}`; }
+        }
+    </script>
+</body>
+</html>
